@@ -1,10 +1,16 @@
 configuration:
   backend:
     name: Printer connection
-    description: "direct: send labels straight to the USB device below. cups: print through the CUPS printer below."
+    description: "direct: send labels straight to the USB device below. network: send them over the network to a DYMO print server. cups: print through the CUPS printer below."
   device:
     name: USB device
-    description: The LabelWriter's device path, usually /dev/usb/lp0.
+    description: The LabelWriter's device path, usually /dev/usb/lp0. Only used with the direct connection.
+  printer_host:
+    name: Network printer address
+    description: IP address of the DYMO on the network (e.g. a DYMO LabelWriter Print Server), e.g. 192.168.1.50. Only used with the network connection.
+  printer_port:
+    name: Network printer port
+    description: Raw printing port, 9100 for a DYMO LabelWriter Print Server.
   cups_printer:
     name: CUPS printer name
     description: Only used with the cups connection or the CUPS fallback.

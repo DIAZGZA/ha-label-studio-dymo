@@ -1,22 +1,28 @@
-# Changelog
+# Historial de cambios
+
+## 1.2.0
+
+- **Nuevo:** conexión con la impresora **por red**. Si tu DYMO está detrás de un **DYMO LabelWriter Print Server** (u otro servidor de impresión), ponlo en **Ajustes de impresora → Conexión → Red (print server)** con su **IP** y el **puerto 9100**. Ya no hace falta tenerla enchufada por USB a Home Assistant.
+- La opción de compartir la impresora en la red queda solo para la conexión USB directa (una impresora de red ya la comparte su propio servidor).
+- Este repositorio ahora **compila el complemento desde el código**; la primera instalación tarda un poco más.
 
 ## 1.1.1
 
-- The tagged layout's title is set in Bricolage Grotesque Bold, as in the design (was Figtree Black).
+- El título del diseño «etiquetado» va en Bricolage Grotesque Bold, como en el diseño (antes Figtree Black).
 
 ## 1.1.0
 
-- The tagged layout (`"layout": "tagged"`): a tag, a large title, a line under it, a boxed code and a QR code, black on white or inverted. Used for inventory labels from Homebase.
-- Figtree is included as the font for the tagged layout.
+- Diseño «etiquetado» (`"layout": "tagged"`): una pestaña, un título grande, una línea debajo, un código en una caja y un QR, en negro sobre blanco o invertido. Para etiquetas de inventario.
+- Se incluye la fuente Figtree para el diseño etiquetado.
 
 ## 1.0.0
 
-First public release.
+Primera versión pública.
 
-- Label designer with live preview, fonts, automatic text fitting and hyphenation.
-- One image per label: a Material Design icon, an emoji or a QR code, left, right, above or below the text.
-- Dates filled in when printing, and Home Assistant templates in text and QR codes.
-- Templates, each published as a print button in Home Assistant through MQTT discovery.
-- All LabelWriter 400/450 label sizes, favourites and per-label print corrections.
-- Optional network printer (CUPS with DYMO's driver, announced over Bonjour/AirPrint).
-- Interface that follows your Home Assistant theme.
+- Diseñador de etiquetas con vista previa en vivo, fuentes, ajuste automático del texto y división por sílabas.
+- Una imagen por etiqueta: un icono de Material Design, un emoji o un QR, a izquierda, derecha, arriba o abajo del texto.
+- Fechas rellenadas al imprimir y plantillas de Home Assistant en el texto y los QR.
+- Plantillas, cada una publicada como botón en Home Assistant por MQTT discovery.
+- Todos los tamaños de la LabelWriter 400/450, favoritos y corrección de impresión por etiqueta.
+- Impresora de red opcional (CUPS con el driver de DYMO, anunciada por Bonjour/AirPrint).
+- Interfaz que sigue el tema de tu Home Assistant.

@@ -25,7 +25,7 @@ SETTINGS_FILE = DATA_DIR / "settings.json"
 # ingress proxy (the Supervisor, on the internal hassio network) and the add-on itself.
 TRUSTED_NETWORKS = (ip_network("127.0.0.0/8"), ip_network("::1/128"), ip_network("172.30.32.0/23"))
 # Add-on configuration options that seed the printer settings of the web UI.
-PRINTER_OPTIONS = ("backend", "device", "cups_printer", "fallback_cups")
+PRINTER_OPTIONS = ("backend", "device", "printer_host", "printer_port", "cups_printer", "fallback_cups")
 # Largest print position correction per label, in mm.
 MAX_OFFSET_MM = 10.0
 app = Flask(__name__)
@@ -51,6 +51,8 @@ def _settings() -> dict:
     settings = {
         "backend": "direct",
         "device": "/dev/usb/lp0",
+        "printer_host": "",
+        "printer_port": 9100,
         "cups_printer": "DYMO",
         "fallback_cups": False,
         "favorite_labels": list(DEFAULT_FAVORITES),
@@ -68,9 +70,10 @@ def _settings() -> dict:
 def _update_network_printer(settings: dict) -> None:
     """Start or stop sharing the printer to match the settings.
 
-    Sharing is off when printing goes through CUPS: then the add-on is a CUPS client, not a server.
+    Sharing only works with the direct USB printer: with CUPS the add-on is a client, not a
+    server, and a network printer is already shared by whatever hosts it.
     """
-    wanted = bool(settings.get("print_server")) and settings.get("backend") != "cups"
+    wanted = bool(settings.get("print_server")) and settings.get("backend") == "direct"
     if wanted and not network_printer.running:
         # Starting takes a few seconds; the web UI shows progress through the status.
         threading.Thread(
@@ -249,7 +252,7 @@ def save_settings():
     if value.get("default_label") not in value["favorite_labels"]:
         value["default_label"] = value["favorite_labels"][0]
     value["label_offsets"] = _clean_offsets(value.get("label_offsets"))
-    value["print_server"] = bool(value.get("print_server")) and value.get("backend") != "cups"
+    value["print_server"] = bool(value.get("print_server")) and value.get("backend") == "direct"
     _save(SETTINGS_FILE, value)
     try:
         _update_network_printer(_settings())

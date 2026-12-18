@@ -370,8 +370,10 @@ dialog .subheader{margin-top:24px}
 <dialog id="settings">
   <form method="dialog" onsubmit="saveSettings(event)">
     <h2>Printer settings</h2>
-    <label class="field select"><span class="label">Connection</span><select id="backend" onchange="toggleBackend()"><option value="direct">Direct USB</option><option value="cups">CUPS</option></select></label>
+    <label class="field select"><span class="label">Connection</span><select id="backend" onchange="toggleBackend()"><option value="direct">Direct USB</option><option value="network">Network (print server)</option><option value="cups">CUPS</option></select></label>
     <label class="field" data-backend="direct" style="margin-top:12px"><span class="label">USB device</span><input id="device" placeholder="/dev/usb/lp0"></label>
+    <label class="field" data-backend="network" style="margin-top:12px"><span class="label">Printer IP address</span><input id="printer_host" placeholder="192.168.1.50"></label>
+    <label class="field" data-backend="network" style="margin-top:12px"><span class="label">Port</span><input id="printer_port" type="number" placeholder="9100"></label>
     <label class="field" data-backend="cups" style="margin-top:12px"><span class="label">CUPS printer name</span><input id="cups_printer" placeholder="DYMO"></label>
     <label class="check" data-backend="direct"><input id="fallback_cups" type="checkbox"> Fall back to CUPS if USB fails</label>
 
@@ -425,7 +427,7 @@ const fields = ['text', 'font', 'weight', 'align', 'text_size', 'language', 'gra
 // Used for templates saved before these settings existed.
 const FIELD_DEFAULTS = {text_size: '0', icon_size: '100', language: '{{ default_language }}', image_position: 'left',
   icon_margin: '{{ margin }}', text_margin: '{{ margin }}', gap: '{{ gap }}'};
-const settingFields = ['backend', 'device', 'cups_printer'];
+const settingFields = ['backend', 'device', 'printer_host', 'printer_port', 'cups_printer'];
 const EMOJI = ['🥛', '🧀', '🍎', '🥕', '🍝', '🥫', '🧂', '☕', '🍷', '❄️', '🔋', '💊', '🧦', '🎄', '📦', '⚠️'];
 const $ = id => document.getElementById(id);
 const settingsDialog = $('settings');
@@ -702,11 +704,11 @@ function renderTemplates(list) {
 function toggleBackend() {
   const backend = $('backend').value;
   document.querySelectorAll('[data-backend]').forEach(el => el.hidden = el.dataset.backend !== backend);
-  // When printing through CUPS the add-on is a CUPS client, so it cannot share the printer itself.
-  const viaCups = backend === 'cups';
-  $('print_server').disabled = viaCups;
-  if (viaCups) $('print_server').checked = false;
-  $('print_server_label').classList.toggle('disabled', viaCups);
+  // Sharing only works with the direct USB printer: a CUPS or network printer is hosted elsewhere.
+  const canShare = backend === 'direct';
+  $('print_server').disabled = !canShare;
+  if (!canShare) $('print_server').checked = false;
+  $('print_server_label').classList.toggle('disabled', !canShare);
   showPrintServer();
 }
 
@@ -787,8 +789,8 @@ let printServerTimer;
 async function showPrintServer() {
   clearTimeout(printServerTimer);
   const info = $('print-server-info');
-  if ($('backend').value === 'cups') {
-    info.textContent = 'Not available while printing through CUPS.';
+  if ($('backend').value !== 'direct') {
+    info.textContent = 'Only available with the direct USB printer.';
     return;
   }
   const r = await fetch(apiBase + 'api/status');

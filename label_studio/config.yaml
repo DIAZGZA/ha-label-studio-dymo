@@ -1,13 +1,12 @@
 # https://developers.home-assistant.io/docs/apps/configuration#app-configuration
 name: Label Studio
-version: "1.1.1"
+version: "1.2.0"
 slug: label_studio
-description: Design and print labels on a USB DYMO LabelWriter, from Home Assistant
-url: https://github.com/madeby0203/ha-label-studio/tree/main/label_studio
+description: Design and print labels on a DYMO LabelWriter (USB or on the network), from Home Assistant
+url: https://github.com/DIAZGZA/ha-label-studio-dymo/tree/main/label_studio
 arch:
   - aarch64
   - amd64
-image: ghcr.io/madeby0203/ha-label-studio
 startup: services
 init: false
 ingress: true
@@ -25,6 +24,8 @@ services:
 options:
   backend: direct
   device: /dev/usb/lp0
+  printer_host: ""
+  printer_port: 9100
   cups_printer: DYMO
   fallback_cups: false
   mqtt_host: ""
@@ -32,8 +33,10 @@ options:
   mqtt_username: ""
   mqtt_password: ""
 schema:
-  backend: list(direct|cups)
+  backend: list(direct|network|cups)
   device: str
+  printer_host: str?
+  printer_port: port
   cups_printer: str
   fallback_cups: bool
   mqtt_host: str?

@@ -1,4 +1,4 @@
 # https://developers.home-assistant.io/docs/apps/repository#repository-configuration
-name: Label Studio
-url: https://github.com/madeby0203/ha-label-studio
-maintainer: madeby0203
+name: Label Studio (DYMO)
+url: https://github.com/DIAZGZA/ha-label-studio-dymo
+maintainer: DIAZGZA

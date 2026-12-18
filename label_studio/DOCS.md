@@ -1,81 +1,103 @@
 # Label Studio
 
-Design and print labels on a DYMO LabelWriter connected to your Home Assistant by USB.
+Diseña e imprime etiquetas en una **DYMO LabelWriter** desde Home Assistant, ya esté conectada por **USB** o en la **red** (por ejemplo, con un *DYMO LabelWriter Print Server*).
 
-## Requirements
+## Requisitos
 
-- Home Assistant OS or a Supervised installation (apps are not available on Container or Core installations).
-- A DYMO LabelWriter of the 400 or 450 series, connected by USB. The LabelWriter 4XL and the 550 series use a different print head or protocol and are not supported.
-- For print buttons in Home Assistant: an MQTT broker and the MQTT integration. The Mosquitto broker app is used automatically when it is installed.
+- Home Assistant **OS** o **Supervised** (los complementos no están en las instalaciones Container ni Core).
+- Una DYMO **LabelWriter de la serie 400 o 450**. La 4XL y la serie 550 usan otro cabezal o protocolo y no son compatibles.
+- Conexión a la impresora por **USB**, o por **red** mediante un print server que la publique en el puerto 9100 (raw/AppSocket).
+- Para los botones de impresión en Home Assistant: un **broker MQTT** y la integración MQTT. Si tienes el complemento **Mosquitto broker**, se usa solo.
 
-## Getting started
+## Primeros pasos
 
-1. Connect the LabelWriter to your Home Assistant by USB and start this app.
-2. Open **Label Studio** from the sidebar.
-3. Click the cog in the top right corner, tick the label sizes you use under **Label sizes** and choose your default. Save.
-4. Type some text, check the preview and click **Print**.
+1. Conecta la LabelWriter (por USB, o enchúfala a tu print server de red) y arranca este complemento.
+2. Abre **Label Studio** en la barra lateral.
+3. Pulsa la **rueda dentada** arriba a la derecha. En **Conexión** elige cómo llegas a la impresora (ver abajo), marca los tamaños de etiqueta que usas y elige el que será por defecto. Guarda.
+4. Escribe un texto, mira la vista previa y pulsa **Imprimir**.
 
-The label screen follows your Home Assistant theme, including dark mode and custom themes.
+La pantalla sigue el tema de tu Home Assistant, incluido el modo oscuro.
 
-## Designing a label
+## 🖨️ Cómo conectas la impresora
 
-- **Text:** one line per row. Long lines wrap, and text is made as large as fits. Words that are too long for a line are hyphenated at syllable breaks; choose the **Hyphenation** language to match your text.
-- **Font, weight and alignment:** Roboto, Roboto Condensed (fits more text), DejaVu Sans, DejaVu Serif or DejaVu Sans Mono, bold or regular, aligned left, centre or right.
-- **Text size:** *Auto* makes the text as large as fits. Pick a size in points to use that size; the text only gets smaller if it does not fit.
-- **Image:** choose *None*, *Icon* or *QR code*; a label has at most one image.
-  - Icons: search all [Material Design Icons](https://pictogrammers.com/library/mdi/) by name, type `mdi:name`, or paste an emoji.
-  - QR codes: any text or URL.
-  - **Position** places the image left of, right of, above or below the text; **Size** scales it.
-- **Date:** none, *Today, when printed* (filled in at the moment of printing) or a fixed date, in the format of your choice.
-- **Advanced:** the icon margin (around the icon or QR code), text margin (around the text) and the space between them, in mm.
+En **Ajustes de impresora → Conexión** eliges una de tres:
 
-### Home Assistant templates
-
-Text and QR codes can contain [Home Assistant templates](https://www.home-assistant.io/docs/configuration/templating/). They are filled in when the label is printed, also when printing from a button or an automation, and the preview shows the result. For example:
-
-| Template | Prints |
+| Conexión | Cuándo usarla |
 |---|---|
-| `{{ now().strftime('%d-%m-%Y') }}` | today's date |
-| `{{ now().strftime('%H:%M') }}` | the current time |
-| `{{ (now() + timedelta(days=3)).strftime('%d-%m') }}` | a date 3 days from now |
-| `{{ states('sensor.freezer_temperature') }}` | the state of an entity |
+| **USB directa** | La DYMO está enchufada por USB a tu Home Assistant. Es lo normal. |
+| **Red (print server)** | La DYMO está en la red detrás de un print server (p. ej. **DYMO LabelWriter Print Server**), una caja o un router con puerto USB. |
+| **CUPS** | Imprimes a través de una cola de CUPS ya configurada. |
 
-Click **Use Home Assistant templates** under the text field for these examples.
+### Impresora en la red (DYMO LabelWriter Print Server)
 
-## Label sizes, favourites and print corrections
+Si tu DYMO cuelga de un **DYMO LabelWriter Print Server** (o de otro servidor de impresión), el complemento le manda las etiquetas por **TCP en bruto al puerto 9100** (AppSocket/JetDirect), que es como imprime ese aparato.
 
-All 55 labels of DYMO's LabelWriter 400/450 driver are available. Under **Printer settings → Label sizes**:
+1. Averigua la **IP** del print server (la que le diste al configurarlo; conviene que sea **fija**, para que no cambie).
+2. En **Conexión** elige **Red (print server)**.
+3. Escribe la **dirección IP** de la impresora y deja el **puerto** en **9100**.
+4. Guarda e imprime una etiqueta de prueba.
 
-- **Tick your favourites.** Only favourites are offered on the label screen and to computers using the network printer.
-- **Default label:** the size the label screen starts with, and the size preselected for network printing.
-- **Print correction:** if a label type prints off-centre, correct it per label, in mm. Horizontal **+** moves the print right; vertical **−** moves it up. For example, if 11354 labels print 2 mm too low, set their vertical correction to −2.
+> La impresora de la red ya está compartida por su propio servidor, así que la opción «Compartir esta impresora en la red» (más abajo) solo aparece con la conexión **USB directa**.
 
-Corrections apply to everything this app prints: the Print button, Home Assistant buttons and automations. The preview keeps showing the label as designed. Jobs from computers on the network are converted by DYMO's own driver and do not get the correction.
+## Diseñar una etiqueta
 
-## Templates and Home Assistant buttons
+- **Texto:** una línea por fila. Las líneas largas se parten y el texto se agranda hasta donde cabe. Las palabras demasiado largas se dividen por sílabas; elige el idioma de **división de palabras** según tu texto.
+- **Fuente, grosor y alineación:** Roboto, Roboto Condensed (cabe más texto), DejaVu Sans, DejaVu Serif o DejaVu Sans Mono; negrita o normal; a la izquierda, centro o derecha.
+- **Tamaño del texto:** *Auto* lo hace tan grande como quepa. Si eliges un tamaño en puntos, solo se reduce cuando no cabe.
+- **Imagen:** *Ninguna*, *Icono* o *Código QR* (una etiqueta lleva una imagen como mucho).
+  - Iconos: busca entre todos los [Material Design Icons](https://pictogrammers.com/library/mdi/) por su nombre, escribe `mdi:nombre` o pega un emoji.
+  - Códigos QR: cualquier texto o URL.
+  - **Posición** coloca la imagen a la izquierda, derecha, arriba o abajo del texto; **Tamaño** la escala.
+- **Fecha:** ninguna, *Hoy, al imprimir* (se rellena en el momento) o una fecha fija, con el formato que elijas.
+- **Avanzado:** márgenes del icono y del texto y el hueco entre ambos, en mm.
 
-Click **Save as template** to keep a label for later. Templates appear on the label screen, and, when MQTT is set up, each template becomes a button in Home Assistant on the **Label Studio** device, for example `button.label_studio_print_opened`. Pressing it prints the template, with dates and templates filled in at that moment. A **Last print** sensor on the same device shows the result of the latest print from Home Assistant.
+### Plantillas de Home Assistant
 
-MQTT is set up automatically when the Mosquitto broker app is installed. For another broker, fill in the MQTT options in the app's **Configuration** tab (see below). The **Templates** card on the label screen shows whether the connection works.
+El texto y los QR admiten [plantillas de Home Assistant](https://www.home-assistant.io/docs/configuration/templating/). Se rellenan al imprimir —también desde un botón o una automatización— y la vista previa enseña el resultado. Por ejemplo:
 
-To put a print button on a dashboard, add a **Button** card for the template's button entity. In automations and scripts, use the `button.press` action on it.
+| Plantilla | Imprime |
+|---|---|
+| `{{ now().strftime('%d-%m-%Y') }}` | la fecha de hoy |
+| `{{ now().strftime('%H:%M') }}` | la hora actual |
+| `{{ (now() + timedelta(days=3)).strftime('%d-%m') }}` | una fecha dentro de 3 días |
+| `{{ states('sensor.temperatura_congelador') }}` | el estado de una entidad |
 
-### Printing from automations
+Pulsa **Usar plantillas de Home Assistant** bajo el campo de texto para ver estos ejemplos.
 
-Automations and scripts can also print any label, with or without a template, by publishing a JSON label to the `dymo_labels/print` MQTT topic:
+## Tamaños, favoritos y corrección de impresión
+
+Están los 55 tamaños del driver LabelWriter 400/450 de DYMO. En **Ajustes de impresora → Tamaños de etiqueta**:
+
+- **Marca tus favoritos.** Solo los favoritos aparecen en la pantalla de etiquetas y se ofrecen a los equipos cuando compartes la impresora.
+- **Etiqueta por defecto:** con la que arranca la pantalla y la preseleccionada al imprimir desde la red.
+- **Corrección de impresión:** si un tamaño sale descentrado, corrígelo por etiqueta, en mm. Horizontal **+** mueve la impresión a la derecha; vertical **−** la sube. Ejemplo: si las 11354 salen 2 mm bajas, pon su corrección vertical en −2.
+
+Las correcciones valen para todo lo que imprime este complemento (botón Imprimir, botones de Home Assistant y automatizaciones). La vista previa sigue mostrando la etiqueta tal cual se diseñó.
+
+## Plantillas y botones de Home Assistant
+
+Pulsa **Guardar como plantilla** para conservar una etiqueta. Las plantillas aparecen en la pantalla y, con MQTT configurado, cada una se convierte en un **botón** en Home Assistant, en el dispositivo **Label Studio** (por ejemplo `button.label_studio_print_abierto`). Al pulsarlo imprime la plantilla con las fechas y plantillas rellenadas en ese momento. Un sensor **Última impresión** en el mismo dispositivo muestra el resultado de lo último que se imprimió desde Home Assistant.
+
+MQTT se configura solo si tienes el complemento **Mosquitto broker**. Para otro broker, rellena las opciones MQTT en la pestaña **Configuración** (más abajo). La tarjeta **Plantillas** de la pantalla indica si la conexión funciona.
+
+Para un botón en el panel, añade una tarjeta **Botón** con la entidad del botón de la plantilla. En automatizaciones y scripts, usa la acción `button.press`.
+
+### Imprimir desde automatizaciones
+
+Las automatizaciones y scripts también pueden imprimir cualquier etiqueta, con o sin plantilla, publicando un JSON en el tema MQTT `dymo_labels/print`:
 
 ```yaml
 action: mqtt.publish
 data:
   topic: dymo_labels/print
-  payload: '{"template": "Opened", "copies": 2}'
+  payload: '{"template": "Abierto", "copies": 2}'
 ```
 
-A payload with `template` prints that template; any other fields override the template's settings. Without `template`, the payload describes a complete label:
+Con `template` imprime esa plantilla; cualquier otro campo sobreescribe sus ajustes. Sin `template`, el JSON describe una etiqueta completa:
 
 ```json
 {
-  "text": "Milk\nOpened {{ now().strftime('%d-%m') }}",
+  "text": "Leche\nAbierto {{ now().strftime('%d-%m') }}",
   "label_size": "11354",
   "graphic": "icon",
   "icon": "mdi:fridge",
@@ -84,36 +106,36 @@ A payload with `template` prints that template; any other fields override the te
 }
 ```
 
-| Field | Values |
+| Campo | Valores |
 |---|---|
-| `text` | The text; one line per `\n`. Home Assistant templates allowed. |
-| `label_size` | A DYMO label number, such as `11354` (57 × 32 mm) or `99010` (89 × 28 mm). |
-| `graphic` | `icon`, `qr`, or empty for no image. Without it, an icon is used when set, else a QR code. |
-| `icon` | `mdi:name` or an emoji. |
-| `qr` | The QR code's content. Home Assistant templates allowed. |
-| `image_position` | `left`, `right`, `top` or `bottom`. |
-| `icon_size` | Image size, 20–100 (% of the largest that fits). |
-| `font` | `roboto`, `roboto-condensed`, `dejavu-sans`, `dejavu-serif` or `dejavu-mono`. |
-| `weight` | `bold` or `regular`. |
-| `align` | `left`, `center` or `right`. |
-| `text_size` | Font size in points; `0` or omitted for automatic. |
-| `language` | Hyphenation: `nl_NL`, `en_US`, `de_DE` or `fr`. |
-| `date` | `today` (filled in when printing), a date such as `2026-09-29`, or free text. |
-| `date_format` | `%d-%m-%Y`, `%d/%m/%Y`, `%Y-%m-%d`, `%d %b %Y` or `%a %d %b`. |
-| `icon_margin`, `text_margin`, `gap` | Spacing in mm. |
-| `copies` | Number of labels. |
+| `text` | El texto; una línea por `\n`. Admite plantillas de Home Assistant. |
+| `label_size` | Un número de etiqueta DYMO, p. ej. `11354` (57 × 32 mm) o `99010` (89 × 28 mm). |
+| `graphic` | `icon`, `qr` o vacío para sin imagen. Si falta, se usa icono si lo hay, si no un QR. |
+| `icon` | `mdi:nombre` o un emoji. |
+| `qr` | Contenido del QR. Admite plantillas. |
+| `image_position` | `left`, `right`, `top` o `bottom`. |
+| `icon_size` | Tamaño de la imagen, 20–100 (% del mayor que cabe). |
+| `font` | `roboto`, `roboto-condensed`, `dejavu-sans`, `dejavu-serif` o `dejavu-mono`. |
+| `weight` | `bold` o `regular`. |
+| `align` | `left`, `center` o `right`. |
+| `text_size` | Tamaño en puntos; `0` o ausente para automático. |
+| `language` | División de palabras: `nl_NL`, `en_US`, `de_DE` o `fr`. |
+| `date` | `today` (al imprimir), una fecha como `2026-09-29` o texto libre. |
+| `date_format` | `%d-%m-%Y`, `%d/%m/%Y`, `%Y-%m-%d`, `%d %b %Y` o `%a %d %b`. |
+| `icon_margin`, `text_margin`, `gap` | Espaciado en mm. |
+| `copies` | Número de etiquetas. |
 
-### The tagged layout
+### El diseño «etiquetado» (tagged)
 
-For labels made by other apps, such as inventory labels, `"layout": "tagged"` prints a fixed design: a tag in the top left, a large title, a line under it, a code in a box in the bottom left and a QR code in the bottom right. It can be printed white on black.
+Para etiquetas de inventario y similares, `"layout": "tagged"` imprime un diseño fijo: una pestaña arriba a la izquierda, un título grande, una línea debajo, un código en una caja abajo a la izquierda y un QR abajo a la derecha. Puede ir en blanco sobre negro.
 
 ```json
 {
   "layout": "tagged",
   "tag": "ITEM",
   "tag_style": "outline",
-  "title": "Cordless drill",
-  "subtitle": "Basement › Shelf B",
+  "title": "Taladro sin cable",
+  "subtitle": "Sótano › Estante B",
   "code": "I-0142",
   "qr": "I-0142",
   "invert": false,
@@ -121,45 +143,48 @@ For labels made by other apps, such as inventory labels, `"layout": "tagged"` pr
 }
 ```
 
-| Field | Values |
+| Campo | Valores |
 |---|---|
-| `tag` | A short word in capitals, such as `LOCATION` or `ITEM`. Optional. |
-| `tag_style` | `filled` (a solid pill) or `outline`. |
-| `title` | The main text, made as large as fits on two lines at most. A title like `Box 2 · Camping gear` breaks after the dot. |
-| `subtitle` | One smaller line under the title, shortened with … when too long. |
-| `code` | A short code, printed in a box. |
-| `qr` | The QR code's content. |
-| `invert` | `true` prints white on black; the QR code keeps a white background so it still scans. |
+| `tag` | Una palabra corta en mayúsculas, como `UBICACIÓN` o `ITEM`. Opcional. |
+| `tag_style` | `filled` (píldora sólida) u `outline`. |
+| `title` | El texto principal, tan grande como quepa en dos líneas como mucho. Un título como `Caja 2 · Camping` se parte tras el punto. |
+| `subtitle` | Una línea más pequeña bajo el título; se acorta con … si no cabe. |
+| `code` | Un código corto, impreso en una caja. |
+| `qr` | Contenido del QR. |
+| `invert` | `true` imprime blanco sobre negro; el QR conserva fondo blanco para que siga leyéndose. |
 
-The title uses Bricolage Grotesque, the tag and subtitle Figtree (both included, SIL Open Font License); the code uses DejaVu Sans Mono. Other fields of the standard layout are ignored.
+El título usa Bricolage Grotesque; la pestaña y el subtítulo, Figtree (ambas incluidas, licencia SIL Open Font); el código, DejaVu Sans Mono. El resto de campos del diseño normal se ignoran.
 
-## Network printer
+## Compartir la DYMO USB en la red
 
-Label Studio can share the LabelWriter on your network, so computers and phones can print to it like any other printer. Turn on **Share this printer on the network** under **Printer settings**. It is off by default, and not available while the connection is set to CUPS.
+Si tu DYMO está por **USB**, Label Studio puede compartirla en la red para que ordenadores y móviles impriman en ella como en cualquier impresora. Activa **Compartir esta impresora en la red** en **Ajustes de impresora**. Está apagado por defecto y solo aparece con la conexión **USB directa**.
 
-The printer is announced over Bonjour/AirPrint as **DYMO LabelWriter**, so macOS, iOS, Windows and Linux find it when you add a printer. To add it by hand, use the address shown in the printer settings, such as `ipp://192.168.1.10:631/printers/DYMO`. Computers can choose from your favourite label sizes.
+Se anuncia por **Bonjour/AirPrint** como **DYMO LabelWriter**, así que macOS, iOS, Windows y Linux la encuentran al añadir una impresora. Para añadirla a mano, usa la dirección que aparece en los ajustes, del tipo `ipp://192.168.1.10:631/printers/DYMO`. Los equipos pueden elegir entre tus tamaños favoritos.
 
-To announce itself on your network, the app runs on the host network. Its web interface only answers requests that come through Home Assistant, so it cannot be reached from other devices on port 8099.
+Para anunciarse, el complemento usa la red del anfitrión. Su interfaz web solo responde a lo que llega por Home Assistant, así que no se puede abrir desde otros equipos en el puerto 8099.
 
-## Configuration
+## Configuración
 
-Most settings are made on the label screen under **Printer settings**. The app's **Configuration** tab has:
+Casi todo se ajusta en la pantalla, en **Ajustes de impresora**. La pestaña **Configuración** del complemento tiene:
 
-| Option | Description |
+| Opción | Descripción |
 |---|---|
-| **Printer connection** (`backend`) | `direct` sends labels straight to the USB device; `cups` prints through a CUPS printer. |
-| **USB device** (`device`) | The printer's device, usually `/dev/usb/lp0`. |
-| **CUPS printer name** (`cups_printer`) | Used with the `cups` connection or the CUPS fallback. |
-| **Fall back to CUPS** (`fallback_cups`) | Try CUPS when printing over direct USB fails. |
-| **MQTT broker, port, username, password** | Your MQTT broker, for the print buttons. Leave the broker empty to use the Mosquitto broker app. |
+| **Conexión de la impresora** (`backend`) | `direct`: al USB de abajo. `network`: por la red a un print server DYMO. `cups`: a través de una cola CUPS. |
+| **Dispositivo USB** (`device`) | El dispositivo de la impresora, normalmente `/dev/usb/lp0`. Solo con la conexión directa. |
+| **Dirección de la impresora de red** (`printer_host`) | IP de la DYMO en la red, p. ej. `192.168.1.50`. Solo con la conexión por red. |
+| **Puerto de la impresora de red** (`printer_port`) | Puerto raw, **9100** para un DYMO LabelWriter Print Server. |
+| **Nombre de impresora CUPS** (`cups_printer`) | Con la conexión `cups` o el repuesto por CUPS. |
+| **Recurrir a CUPS** (`fallback_cups`) | Prueba CUPS si falla la impresión por USB directa. |
+| **Broker MQTT, puerto, usuario, contraseña** | Tu broker MQTT, para los botones. Deja el broker vacío para usar el complemento Mosquitto. |
 
-## Troubleshooting
+## Problemas
 
-- **"USB printer device does not exist":** check that the printer is on and connected, then restart the app. The device is usually `/dev/usb/lp0`; a second USB printer may make it `/dev/usb/lp1`.
-- **Labels print too high, too low or off to one side:** set a print correction for that label size (see above).
-- **No buttons in Home Assistant:** check the **Templates** card on the label screen. If it says the app is not connected to MQTT, check the MQTT options and the app's log.
-- **Computers do not find the network printer:** check the status under **Printer settings → Network printer**. Bonjour only works within one network (VLAN); otherwise add the printer by its address.
+- **«USB printer device does not exist»:** comprueba que la impresora está encendida y conectada y reinicia el complemento. Suele ser `/dev/usb/lp0`; una segunda impresora USB puede ser `/dev/usb/lp1`.
+- **«Could not reach the network printer…»:** revisa la IP y el puerto (9100), que el print server esté encendido y en la misma red, y que no lo tape un cortafuegos o una VLAN. Una IP fija evita que cambie.
+- **Las etiquetas salen altas, bajas o descentradas:** pon una corrección de impresión para ese tamaño (ver arriba).
+- **No hay botones en Home Assistant:** mira la tarjeta **Plantillas**. Si dice que no hay conexión con MQTT, revisa las opciones MQTT y el registro del complemento.
+- **Los equipos no encuentran la impresora compartida:** mira el estado en **Ajustes de impresora → Impresora de red**. Bonjour solo funciona dentro de una red (VLAN); si no, añádela por su dirección.
 
-## Support
+## Soporte
 
-Report problems and ideas on [GitHub](https://github.com/madeby0203/ha-label-studio/issues).
+Cuenta los problemas e ideas en [GitHub](https://github.com/DIAZGZA/ha-label-studio-dymo/issues).

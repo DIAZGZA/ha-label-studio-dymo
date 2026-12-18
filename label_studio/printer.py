@@ -1,10 +1,11 @@
-"""USB and CUPS output for DYMO LabelWriter printers."""
+"""USB, network and CUPS output for DYMO LabelWriter printers."""
 
 from __future__ import annotations
 
 import fcntl
 import os
 from pathlib import Path
+import socket
 import subprocess
 
 from PIL import Image
@@ -37,6 +38,35 @@ def _raster_rows(image: Image.Image) -> tuple[int, list[bytes]]:
     return width_bytes, [data[i : i + width_bytes] for i in range(0, len(data), width_bytes)]
 
 
+def build_raster_payload(image: Image.Image, copies: int = 1, rotate: bool = False) -> bytes:
+    """The raw DYMO LabelWriter 400/450 job for an image, as sent to USB or the network."""
+    # Each raster line runs across the print head, i.e. across the label's feed direction.
+    if rotate:
+        image = image.transpose(Image.Transpose.ROTATE_270)
+    # Some labels are a little wider than the head (57-59 mm on 56 mm); like DYMO's own
+    # driver, leave off what the head cannot reach. The label margins keep it blank.
+    head_dots = MAX_HEAD_BYTES * 8
+    image = image.crop((0, 0, min(image.width, head_dots), image.height))
+    width_bytes, rows = _raster_rows(image)
+
+    # A run of ESC bytes resynchronises the printer if a previous job was cut off.
+    # Deliberately no ESC @ reset: it marks the printer as at top-of-form, which skips
+    # the reverse feed back from the tear-bar and prints several mm too low.
+    payload = bytearray([ESC] * 156)
+    payload += bytes((ESC, ord("h")))  # 300 x 300 dpi text mode
+    payload += bytes((ESC, ord("e")))  # normal density
+    payload += bytes((ESC, ord("B"), 0))  # dot tab: start at the label edge
+    payload += bytes((ESC, ord("D"), width_bytes))  # bytes per raster line
+    copies = max(1, copies)
+    for copy in range(copies):
+        for row in rows:
+            payload.append(SYN)
+            payload += row
+        # Short form feed between copies; a full form feed moves the last label to the tear-bar.
+        payload += bytes((ESC, ord("G" if copy < copies - 1 else "E")))
+    return bytes(payload)
+
+
 class DirectDymoPrinter:
     """Raster transport for the DYMO LabelWriter 400/450 USB protocol."""
 
@@ -46,30 +76,7 @@ class DirectDymoPrinter:
     def print_image(self, image: Image.Image, copies: int = 1, rotate: bool = False) -> None:
         if not os.path.exists(self.device):
             raise PrinterError(f"USB printer device does not exist: {self.device}")
-        # Each raster line runs across the print head, i.e. across the label's feed direction.
-        if rotate:
-            image = image.transpose(Image.Transpose.ROTATE_270)
-        # Some labels are a little wider than the head (57-59 mm on 56 mm); like DYMO's own
-        # driver, leave off what the head cannot reach. The label margins keep it blank.
-        head_dots = MAX_HEAD_BYTES * 8
-        image = image.crop((0, 0, min(image.width, head_dots), image.height))
-        width_bytes, rows = _raster_rows(image)
-
-        # A run of ESC bytes resynchronises the printer if a previous job was cut off.
-        # Deliberately no ESC @ reset: it marks the printer as at top-of-form, which skips
-        # the reverse feed back from the tear-bar and prints several mm too low.
-        payload = bytearray([ESC] * 156)
-        payload += bytes((ESC, ord("h")))  # 300 x 300 dpi text mode
-        payload += bytes((ESC, ord("e")))  # normal density
-        payload += bytes((ESC, ord("B"), 0))  # dot tab: start at the label edge
-        payload += bytes((ESC, ord("D"), width_bytes))  # bytes per raster line
-        copies = max(1, copies)
-        for copy in range(copies):
-            for row in rows:
-                payload.append(SYN)
-                payload += row
-            # Short form feed between copies; a full form feed moves the last label to the tear-bar.
-            payload += bytes((ESC, ord("G" if copy < copies - 1 else "E")))
+        payload = build_raster_payload(image, copies, rotate)
         try:
             with LOCK_FILE.open("a") as lock:
                 fcntl.flock(lock, fcntl.LOCK_EX)
@@ -77,6 +84,26 @@ class DirectDymoPrinter:
                     printer.write(payload)
         except OSError as exc:
             raise PrinterError(f"Could not write to {self.device}: {exc}") from exc
+
+
+class NetworkDymoPrinter:
+    """Raw TCP transport (AppSocket/JetDirect, port 9100) to a DYMO on the network,
+    such as a DYMO LabelWriter Print Server. Sends the same raster the USB path does."""
+
+    def __init__(self, host: str = "", port: int = 9100, timeout: float = 15.0) -> None:
+        self.host = (host or "").strip()
+        self.port = int(port or 9100)
+        self.timeout = timeout
+
+    def print_image(self, image: Image.Image, copies: int = 1, rotate: bool = False) -> None:
+        if not self.host:
+            raise PrinterError("No network printer address set")
+        payload = build_raster_payload(image, copies, rotate)
+        try:
+            with socket.create_connection((self.host, self.port), timeout=self.timeout) as conn:
+                conn.sendall(payload)
+        except OSError as exc:
+            raise PrinterError(f"Could not reach the network printer at {self.host}:{self.port}: {exc}") from exc
 
 
 class CupsPrinter:
@@ -106,4 +133,6 @@ def make_printer(settings: dict):
     backend = settings.get("backend", "direct")
     if backend == "cups":
         return CupsPrinter(settings.get("cups_printer", "DYMO"))
+    if backend == "network":
+        return NetworkDymoPrinter(settings.get("printer_host", ""), settings.get("printer_port", 9100))
     return DirectDymoPrinter(settings.get("device", "/dev/usb/lp0"))

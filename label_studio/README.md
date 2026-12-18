@@ -1,12 +1,11 @@
 # Label Studio
 
-Design and print labels on a USB DYMO LabelWriter, right from Home Assistant.
+Diseña e imprime etiquetas en una **DYMO LabelWriter** desde Home Assistant, por **USB** o en la **red** (con un *DYMO LabelWriter Print Server*).
 
-- Live preview of every label as you type.
-- Fonts, text that wraps and hyphenates to fit, Material Design icons, emoji and QR codes.
-- Home Assistant templates in labels, filled in when printing: dates, times, sensor values.
-- Save labels as templates; each one becomes a print button in Home Assistant (via MQTT).
-- All 55 label sizes of the LabelWriter 400/450 driver, with per-label print corrections.
-- Optional: share the printer on your network, so computers and phones can print to it.
+- Diseñador con vista previa en vivo: fuentes, iconos, emojis, códigos QR y fechas.
+- Plantillas de Home Assistant en el texto y los QR, rellenadas al imprimir.
+- Cada plantilla, un **botón** en Home Assistant (MQTT discovery).
+- Todos los tamaños de la serie 400/450, con favoritos y corrección de impresión.
+- Conéctate a una DYMO en la red, o comparte tu DYMO USB con tus equipos.
 
-See the **Documentation** tab for setup and usage.
+La guía completa está en la pestaña **Documentación** (o en [DOCS.md](DOCS.md)).
