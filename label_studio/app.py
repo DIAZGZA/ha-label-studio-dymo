@@ -199,6 +199,12 @@ def web_font(name: str):
     return send_file(path, mimetype="font/ttf", max_age=86400)
 
 
+@app.get("/image/<any('icon.png', 'logo.png'):name>")
+def brand_image(name: str):
+    """The same icon and logo Home Assistant shows for the app."""
+    return send_file(Path(__file__).parent / name, mimetype="image/png", max_age=86400)
+
+
 @app.post("/api/preview")
 def preview():
     try:

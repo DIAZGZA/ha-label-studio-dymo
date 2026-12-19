@@ -1,5 +1,7 @@
 # Label Studio
 
+<b>🇪🇸 Español</b> · <a href="https://github.com/DIAZGZA/ha-label-studio-dymo/blob/main/label_studio/DOCS.en.md">🇬🇧 English</a> · <a href="https://github.com/DIAZGZA/ha-label-studio-dymo/blob/main/label_studio/DOCS.fr.md">🇫🇷 Français</a> · <a href="https://github.com/DIAZGZA/ha-label-studio-dymo/blob/main/label_studio/DOCS.it.md">🇮🇹 Italiano</a> · <a href="https://github.com/DIAZGZA/ha-label-studio-dymo/blob/main/label_studio/DOCS.de.md">🇩🇪 Deutsch</a> · <a href="https://github.com/DIAZGZA/ha-label-studio-dymo/blob/main/label_studio/DOCS.pt.md">🇵🇹 Português</a>
+
 Diseña e imprime etiquetas en una **DYMO LabelWriter** desde Home Assistant, ya esté conectada por **USB** o en la **red** (por ejemplo, con un *DYMO LabelWriter Print Server*).
 
 ## Requisitos

@@ -1,6 +1,6 @@
 # https://developers.home-assistant.io/docs/apps/configuration#app-configuration
 name: Label Studio
-version: "1.4.0"
+version: "1.4.1"
 slug: label_studio
 description: Design and print labels on a DYMO LabelWriter (USB or on the network), from Home Assistant
 url: https://github.com/DIAZGZA/ha-label-studio-dymo/tree/main/label_studio

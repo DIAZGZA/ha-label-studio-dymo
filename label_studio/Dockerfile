@@ -23,6 +23,7 @@ COPY label_renderer.py printer.py app.py ha.py mqtt_bridge.py print_server.py re
 # Mode 0700 makes CUPS run the backend as root, which it needs for the USB device.
 COPY cups-backend-dymo /usr/lib/cups/backend/dymo
 RUN chmod 0700 /usr/lib/cups/backend/dymo
+COPY icon.png logo.png ./
 COPY templates ./templates
 COPY fonts ./fonts
 COPY run.sh ./

@@ -11,7 +11,7 @@ import app
 SPANISH = (ADDON / "templates" / "i18n.html").read_text(encoding="utf-8")
 KEYS = {re.sub(r'\\"', '"', key) for key in re.findall(r'^  "((?:[^"\\]|\\.)*)": "', SPANISH, re.M)}
 # Names and examples that are the same in every language.
-SAME = {"Label Studio", "CUPS", "DYMO", "/dev/usb/lp0", "192.168.1.50", "9100", "+", "−"}
+SAME = {"Label Studio", "Label Studio for Home Assistant", "CUPS", "DYMO", "/dev/usb/lp0", "192.168.1.50", "9100", "+", "−"}
 
 
 class Texts(HTMLParser):
@@ -49,3 +49,10 @@ def test_words_are_split_in_spanish():
     import label_renderer
 
     assert label_renderer._hyphenator("es").inserted("mantequilla") == "man-te-qui-lla"
+
+
+def test_icon_and_logo_are_served():
+    client = app.app.test_client()
+    for name in ("icon.png", "logo.png"):
+        assert client.get(f"/image/{name}").data.startswith(b"\x89PNG")
+    assert client.get("/image/app.py").status_code == 404

@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## 1.4.1
+
+- **Corregido:** el logo se veía muy pequeño en la página **Información**. Ahora es alargado, y debajo aparece grande, a todo el ancho.
+- El icono y el logo salen también en la pantalla de Label Studio y en sus ajustes.
+- La documentación está también en inglés, francés, italiano, alemán y portugués.
+
 ## 1.4.0
 
 - **Nuevo: la pantalla está en español.** Sigue el idioma de tu usuario de Home Assistant; en cualquier otro idioma se ve en inglés.

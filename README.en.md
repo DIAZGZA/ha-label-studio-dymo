@@ -17,7 +17,7 @@
   <a href="https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FDIAZGZA%2Fha-label-studio-dymo"><img src="https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg" alt="Add the repository to my Home Assistant"></a>
 </p>
 
-<p align="center"><b>English</b> · <a href="README.md">Español</a></p>
+<p align="center"><a href="README.md">🇪🇸 Español</a> · <b>🇬🇧 English</b> · <a href="README.fr.md">🇫🇷 Français</a> · <a href="README.it.md">🇮🇹 Italiano</a> · <a href="README.de.md">🇩🇪 Deutsch</a> · <a href="README.pt.md">🇵🇹 Português</a></p>
 
 ---
 
@@ -29,7 +29,7 @@ Label Studio is a Home Assistant add-on for **DYMO LabelWriter** printers. Desig
 2. Install **Label Studio** and start it.
 3. Open it from the sidebar.
 
-The add-on's **Documentation** tab explains everything else; it is also in [label_studio/DOCS.md](label_studio/DOCS.md).
+The add-on's **Documentation** tab explains everything else; it is also in [label_studio/DOCS.en.md](label_studio/DOCS.en.md).
 
 > This repository **builds the add-on from source**, so the first install takes a few minutes while it builds on your machine.
 

@@ -119,7 +119,8 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
   background:var(--app-header-background-color,var(--fb-header));color:var(--app-header-text-color,var(--fb-header-text));
   border-bottom:var(--app-header-border-bottom,none)}
 .toolbar .title{flex:1;font-size:20px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.toolbar .brand{width:24px;height:24px;flex:none;margin-right:16px;fill:currentColor}
+.toolbar .brand{width:40px;height:40px;flex:none;margin-right:12px}
+.settings-logo{display:block;width:100%;margin-bottom:16px;border-radius:12px}
 /* On narrow screens Home Assistant puts its own header with the app name above the page. */
 @media (max-width:870px){:root.framed .toolbar{height:48px}:root.framed .toolbar .title,:root.framed .toolbar .brand{visibility:hidden}}
 .icon-button{width:48px;height:48px;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer;display:grid;place-items:center;font-size:24px}
@@ -260,8 +261,7 @@ dialog .subheader{margin-top:24px}
 </head>
 <body>
 <header class="toolbar">
-  <!-- The Label Studio mark, drawn on the MDI grid (brand: mdi-peel-label.svg). -->
-  <svg class="brand" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5H20A2 2 0 0 1 22 7V13H16V19H4A2 2 0 0 1 2 17V7A2 2 0 0 1 4 5ZM4.5 16.5H11.5V11.6L8 8.6L4.5 11.6ZM13 8V9.8H19.5V8ZM16.9 13.9H22L16.9 19Z"/></svg>
+  <img class="brand" src="image/icon.png" alt="">
   <div class="title">Label Studio</div>
   <button class="icon-button" type="button" title="Printer settings" aria-label="Printer settings" onclick="openSettings()"><span class="mdi">&#xF0493;</span></button>
 </header>
@@ -370,6 +370,7 @@ dialog .subheader{margin-top:24px}
 
 <dialog id="settings">
   <form method="dialog" onsubmit="saveSettings(event)">
+    <img class="settings-logo" src="image/logo.png" alt="Label Studio for Home Assistant">
     <h2>Printer settings</h2>
     <label class="field select"><span class="label">Connection</span><select id="backend" onchange="toggleBackend()"><option value="direct">Direct USB</option><option value="network">Network (print server)</option><option value="cups">CUPS</option></select></label>
     <label class="field" data-backend="direct" style="margin-top:12px"><span class="label">USB device</span><input id="device" placeholder="/dev/usb/lp0"></label>

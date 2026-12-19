@@ -17,11 +17,11 @@
   <a href="https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FDIAZGZA%2Fha-label-studio-dymo"><img src="https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg" alt="Añadir el repositorio a mi Home Assistant"></a>
 </p>
 
-<p align="center"><a href="README.en.md">English</a> · <b>Español</b></p>
+<p align="center"><b>🇪🇸 Español</b> · <a href="README.en.md">🇬🇧 English</a> · <a href="README.fr.md">🇫🇷 Français</a> · <a href="README.it.md">🇮🇹 Italiano</a> · <a href="README.de.md">🇩🇪 Deutsch</a> · <a href="README.pt.md">🇵🇹 Português</a></p>
 
 <p align="center">
   <a href="#-instalación">Instalación</a> ·
-  <a href="#-cómo-conectas-la-impresora">Conexión</a> ·
+  <a href="#️-cómo-conectas-la-impresora">Conexión</a> ·
   <a href="#-funciones">Funciones</a> ·
   <a href="#-botones-en-home-assistant">Botones</a> ·
   <a href="#-qué-debes-saber">Qué debes saber</a> ·
