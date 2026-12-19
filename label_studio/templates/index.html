@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Label Studio</title>
+{% include 'i18n.html' %}
 <script>
 // Adopt Home Assistant's theme. Inside ingress the page is an iframe on Home Assistant's own
 // origin, so the theme variables Home Assistant sets on its <html> element can be read and
@@ -419,8 +420,9 @@ dialog .subheader{margin-top:24px}
 <div class="toast" id="toast" role="status"></div>
 
 <script>
+translatePage(document.body);
 const apiBase = location.pathname.endsWith('/') ? location.pathname : location.pathname + '/';
-const LABEL_SIZES = {{ sizes|tojson }};
+const LABEL_SIZES = {{ sizes|tojson }}.map(size => ({...size, name: labelName(size.name), search: `${size.name} ${labelName(size.name)}`.toLowerCase()}));
 const LABEL_NAMES = Object.fromEntries(LABEL_SIZES.map(size => [size.id, size.name]));
 const fields = ['text', 'font', 'weight', 'align', 'text_size', 'language', 'graphic', 'icon', 'qr', 'image_position',
   'icon_size', 'date_format', 'icon_margin', 'text_margin', 'gap', 'label_size', 'copies'];
@@ -449,7 +451,7 @@ const post = (path, body) => fetch(apiBase + path, {method: 'POST', headers: {'C
 let toastTimer;
 function toast(message, error = false) {
   const el = $('toast');
-  el.textContent = message;
+  el.textContent = t(message);
   el.className = 'toast show' + (error ? ' error' : '');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.className = 'toast', 3500);
@@ -474,7 +476,7 @@ async function refresh() {
   if (seq !== previewSeq) return;
   if (!r.ok) {
     const result = await r.json().catch(() => ({}));
-    $('preview-error').textContent = result.message || 'Preview failed';
+    $('preview-error').textContent = t(result.message || 'Preview failed');
     return;
   }
   $('preview-error').textContent = '';
@@ -568,7 +570,7 @@ function renderIconGrid() {
   const grid = $('icon-grid');
   const icons = searchResults();
   grid.replaceChildren(...icons.map(iconTile));
-  if (!icons.length) grid.innerHTML = '<span class="empty">No icons match.</span>';
+  if (!icons.length) grid.innerHTML = '<span class="empty">' + t('No icons match.') + '</span>';
 }
 
 function setIcon(icon) {
@@ -577,7 +579,7 @@ function setIcon(icon) {
   const g = icon ? glyph(icon) : null;
   current.textContent = g ? g.text : '';
   current.className = 'icon-current' + (g ? ' set' : '') + (g && g.mdi ? ' mdi' : '');
-  current.title = icon ? icon.replace(/^mdi:/, '') : 'No icon';
+  current.title = icon ? icon.replace(/^mdi:/, '') : t('No icon');
   renderIconGrid();
   refresh();
 }
@@ -602,10 +604,10 @@ async function loadIcons() {
 
 // Sliders and date
 
-const mm = value => Number(value).toLocaleString(undefined, {maximumFractionDigits: 1}) + ' mm';
+const mm = value => Number(value).toLocaleString(LANG, {maximumFractionDigits: 1}) + ' mm';
 function showSizes() {
   const pt = Number($('text_size').value);
-  $('text_size_out').textContent = pt ? pt + ' pt' : 'Auto';
+  $('text_size_out').textContent = pt ? pt + ' pt' : t('Auto');
   $('icon_size_out').textContent = $('icon_size').value + '%';
   for (const id of ['icon_margin', 'text_margin', 'gap']) $(id + '_out').textContent = mm($(id).value);
 }
@@ -628,15 +630,15 @@ function setDate(date) {
 async function printLabel() {
   const btn = $('print-btn');
   const label = btn.lastElementChild;
-  btn.disabled = true; label.textContent = 'Printing…';
+  btn.disabled = true; label.textContent = t('Printing…');
   try {
     const r = await post('api/print', value());
     const result = await r.json().catch(() => ({}));
     toast(result.message || (r.ok ? 'Sent to printer' : 'Print failed'), !r.ok);
   } catch (e) {
-    toast('Print failed: ' + e.message, true);
+    toast(t('Print failed') + ': ' + e.message, true);
   } finally {
-    btn.disabled = false; label.textContent = 'Print';
+    btn.disabled = false; label.textContent = t('Print');
   }
 }
 
@@ -659,23 +661,23 @@ async function confirmSaveTemplate(event) {
 }
 
 async function deleteTemplate(name) {
-  if (!await confirmDialog('Delete template?', `"${name}" and its print button in Home Assistant will be removed.`, 'Delete')) return;
+  if (!await confirmDialog(t('Delete template?'), t('"{0}" and its print button in Home Assistant will be removed.', name), t('Delete'))) return;
   const r = await fetch(apiBase + 'api/templates/' + encodeURIComponent(name), {method: 'DELETE'});
   if (r.ok) renderTemplates(await r.json());
 }
 
-function loadTemplate(t) {
+function loadTemplate(template) {
   fields.forEach(id => {
     if (id === 'label_size') return;
-    const v = t[id] ?? FIELD_DEFAULTS[id];
+    const v = template[id] ?? FIELD_DEFAULTS[id];
     if (v !== undefined) $(id).value = v;
   });
-  setLabelSize(t.label_size);
+  setLabelSize(template.label_size);
   showSizes();
-  setDate(t.date);
+  setDate(template.date);
   // Older templates kept emoji in a separate field and had no image choice.
-  const icon = t.icon || t.emoji || '';
-  setGraphic(t.graphic ?? (icon ? 'icon' : t.qr ? 'qr' : ''));
+  const icon = template.icon || template.emoji || '';
+  setGraphic(template.graphic ?? (icon ? 'icon' : template.qr ? 'qr' : ''));
   setIcon(icon);
 }
 
@@ -683,17 +685,17 @@ function renderTemplates(list) {
   const box = $('templates');
   box.replaceChildren();
   if (!list.length) {
-    box.innerHTML = '<span class="empty">Save a label as a template to reuse it here.</span>';
+    box.innerHTML = '<span class="empty">' + t('Save a label as a template to reuse it here.') + '</span>';
     return;
   }
-  for (const t of list) {
+  for (const template of list) {
     const chip = document.createElement('span');
     chip.className = 'chip';
     const load = document.createElement('button');
-    load.type = 'button'; load.textContent = t.name; load.onclick = () => loadTemplate(t);
+    load.type = 'button'; load.textContent = template.name; load.onclick = () => loadTemplate(template);
     const del = document.createElement('button');
     del.type = 'button'; del.className = 'remove'; del.textContent = String.fromCodePoint(0xF0156);
-    del.title = 'Delete'; del.onclick = () => deleteTemplate(t.name);
+    del.title = t('Delete'); del.onclick = () => deleteTemplate(template.name);
     chip.append(load, del);
     box.append(chip);
   }
@@ -729,7 +731,7 @@ function renderLabelList() {
   const order = size => favoritesFirst.includes(size.id) ? 0 : 1;
   const items = [...LABEL_SIZES]
     .sort((a, b) => order(a) - order(b))
-    .filter(size => terms.every(term => size.name.toLowerCase().includes(term)))
+    .filter(size => terms.every(term => size.search.includes(term)))
     .map(size => {
       const item = document.createElement('div');
       item.className = 'label-item';
@@ -747,7 +749,7 @@ function renderLabelList() {
       row.append(box, text, dimensions);
       const offsets = document.createElement('div');
       offsets.className = 'offsets';
-      offsets.append('Print correction', offsetInput(size.id, 'x', 'Horizontal'), offsetInput(size.id, 'y', 'Vertical'));
+      offsets.append(t('Print correction'), offsetInput(size.id, 'x', t('Horizontal')), offsetInput(size.id, 'y', t('Vertical')));
       offsets.hidden = !box.checked;
       box.onchange = () => {
         favoriteDraft = box.checked ? [...favoriteDraft, size.id] : favoriteDraft.filter(id => id !== size.id);
@@ -758,7 +760,7 @@ function renderLabelList() {
       return item;
     });
   $('label-list').replaceChildren(...items);
-  if (!items.length) $('label-list').innerHTML = '<p class="empty" style="padding:12px;margin:0">No labels match.</p>';
+  if (!items.length) $('label-list').innerHTML = '<p class="empty" style="padding:12px;margin:0">' + t('No labels match.') + '</p>';
 }
 $('label-search').addEventListener('input', renderLabelList);
 
@@ -790,21 +792,21 @@ async function showPrintServer() {
   clearTimeout(printServerTimer);
   const info = $('print-server-info');
   if ($('backend').value !== 'direct') {
-    info.textContent = 'Only available with the direct USB printer.';
+    info.textContent = t('Only available with the direct USB printer.');
     return;
   }
   const r = await fetch(apiBase + 'api/status');
   const server = r.ok ? (await r.json()).print_server : null;
   if (!server || !server.enabled) {
-    info.textContent = 'Computers and phones on your network can then find it and print to it like any other printer.';
+    info.textContent = t('Computers and phones on your network can then find it and print to it like any other printer.');
   } else if (server.starting) {
-    info.textContent = 'Starting…';
+    info.textContent = t('Starting…');
     if (settingsDialog.open) printServerTimer = setTimeout(showPrintServer, 2000);
   } else if (server.error) {
-    info.textContent = 'Could not start: ' + server.error + '. See the add-on log.';
+    info.textContent = t('Could not start: {0}. See the add-on log.', t(server.error));
   } else {
-    info.textContent = `Shared as "${server.name}"${server.model ? ' (' + server.model + ')' : ''}. `
-      + `Computers and phones find it automatically; to add it by hand use ${server.uri}`;
+    info.textContent = t('Shared as "{0}". Computers and phones find it automatically; to add it by hand use {1}',
+      server.name + (server.model ? ` (${server.model})` : ''), server.uri);
   }
 }
 
@@ -832,6 +834,7 @@ async function saveSettings(event) {
   const r = await fetch(apiBase + 'api/templates');
   renderTemplates(r.ok ? await r.json() : []);
 })();
+if (SPANISH) $('language').value = 'es';
 setGraphic('');
 loadSettings().then(loadIcons);
 toggleDate();
@@ -840,11 +843,11 @@ showSizes();
   const r = await fetch(apiBase + 'api/status');
   if (!r.ok) return;
   const status = await r.json();
-  $('ha-hint').textContent = !status.mqtt
+  $('ha-hint').textContent = t(!status.mqtt
     ? 'Set up MQTT in the add-on configuration to get a Home Assistant button for every template.'
     : status.mqtt_connected
       ? 'Every template is also a button in Home Assistant, under the "Label Studio" device.'
-      : 'Not connected to the MQTT broker yet; check the add-on log.';
+      : 'Not connected to the MQTT broker yet; check the add-on log.');
 })();
 </script>
 </body>

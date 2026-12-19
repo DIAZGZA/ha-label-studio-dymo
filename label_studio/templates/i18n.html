@@ -1,0 +1,172 @@
+<script>
+// The page is written in English; this is the Spanish version. It follows the language of the
+// Home Assistant user, read from the page that frames this one, and else that of the browser.
+const LANG = (() => {
+  try {
+    if (window.parent !== window && window.parent.document.documentElement.lang) return window.parent.document.documentElement.lang;
+  } catch (e) { /* not framed by Home Assistant (another origin) */ }
+  return navigator.language || 'en';
+})();
+const SPANISH = /^es\b/i.test(LANG);
+document.documentElement.lang = SPANISH ? 'es' : 'en';
+
+const ES = {
+  "Printer settings": "Ajustes de impresora",
+  "Label": "Etiqueta",
+  "Text": "Texto",
+  "One line per row; long lines wrap automatically": "Una línea por fila; las largas se parten solas",
+  "Use Home Assistant templates": "Usar plantillas de Home Assistant",
+  "Text between": "El texto entre",
+  "is filled in by Home Assistant at the moment of printing, also when printing from a button or an automation. Click an example to add it.": "lo rellena Home Assistant en el momento de imprimir, también desde un botón o una automatización. Pulsa un ejemplo para añadirlo.",
+  "today's date": "la fecha de hoy",
+  "the current time": "la hora actual",
+  "a date 3 days from now": "la fecha dentro de 3 días",
+  "the state of an entity": "el estado de una entidad",
+  "Font": "Fuente",
+  "Weight": "Grosor",
+  "Bold": "Negrita",
+  "Regular": "Normal",
+  "Align": "Alineación",
+  "Left": "Izquierda",
+  "Centre": "Centro",
+  "Right": "Derecha",
+  "Text size": "Tamaño del texto",
+  "Hyphenation": "División de palabras",
+  "Image": "Imagen",
+  "None": "Ninguna",
+  "Icon": "Icono",
+  "QR code": "Código QR",
+  "No icon": "Sin icono",
+  "Search icons": "Buscar iconos (en inglés)",
+  "e.g. fridge, mdi:name or an emoji": "p. ej. fridge, mdi:nombre o un emoji",
+  "QR code content": "Contenido del código QR",
+  "URL or text; Home Assistant templates work here too": "Dirección web o texto; también valen las plantillas",
+  "Position": "Posición",
+  "Left of the text": "A la izquierda del texto",
+  "Right of the text": "A la derecha del texto",
+  "Above the text": "Encima del texto",
+  "Below the text": "Debajo del texto",
+  "Size": "Tamaño",
+  "Date": "Fecha",
+  "Today, when printed": "La de hoy, al imprimir",
+  "Pick a date": "Elegir una fecha",
+  "On": "Día",
+  "Format": "Formato",
+  "Advanced": "Avanzado",
+  "Icon margin": "Margen del icono",
+  "Text margin": "Margen del texto",
+  "Space between": "Separación",
+  "Icon margin is the space around the icon or QR code, text margin the space around the text; both are measured from the label's edges. Space between separates the image from the text.": "El margen del icono es el espacio alrededor del icono o del QR, y el del texto, alrededor del texto. Los dos se miden desde los bordes de la etiqueta. La separación es el hueco entre la imagen y el texto.",
+  "Preview": "Vista previa",
+  "Label preview": "Vista previa de la etiqueta",
+  "Label size": "Tamaño de etiqueta",
+  "Copies": "Copias",
+  "Save as template": "Guardar como plantilla",
+  "Print": "Imprimir",
+  "Templates": "Plantillas",
+  "Connection": "Conexión",
+  "Direct USB": "USB directa",
+  "Network (print server)": "Red (print server)",
+  "USB device": "Dispositivo USB",
+  "Printer IP address": "Dirección IP de la impresora",
+  "Port": "Puerto",
+  "CUPS printer name": "Nombre de la impresora CUPS",
+  "Fall back to CUPS if USB fails": "Recurrir a CUPS si falla el USB",
+  "Label sizes": "Tamaños de etiqueta",
+  "Tick the labels you use; favourites appear on the label screen and are the sizes computers can choose when printing over the network. If a label type prints off-centre, correct it here: horizontal": "Marca las etiquetas que usas. Son las que aparecen en la pantalla y las que pueden elegir los ordenadores al imprimir por la red. Si una sale descentrada, corrígela aquí: horizontal",
+  "moves the print right, vertical": "mueve la impresión a la derecha, vertical",
+  "moves it up (in mm).": "la sube (en mm).",
+  "Search labels": "Buscar etiquetas",
+  "e.g. 11354, address or 57": "p. ej. 11354, dirección o 57",
+  "Default label": "Etiqueta por defecto",
+  "Network printer": "Impresora de red",
+  "Share this printer on the network": "Compartir esta impresora en la red",
+  "Cancel": "Cancelar",
+  "Save": "Guardar",
+  "Name": "Nombre",
+  "Saving under an existing name replaces that template. Every template also becomes a print button in Home Assistant.": "Si ya existe una plantilla con ese nombre, se sustituye. Cada plantilla es también un botón para imprimir en Home Assistant.",
+  "Preview failed": "No se pudo hacer la vista previa",
+  "No icons match.": "Ningún icono coincide.",
+  "Auto": "Automático",
+  "Printing…": "Imprimiendo…",
+  "Sent to printer": "Enviada a la impresora",
+  "Print failed": "No se pudo imprimir",
+  "Template saved": "Plantilla guardada",
+  "Could not save template": "No se pudo guardar la plantilla",
+  "Delete template?": "¿Borrar la plantilla?",
+  "\"{0}\" and its print button in Home Assistant will be removed.": "Se borrarán «{0}» y su botón para imprimir en Home Assistant.",
+  "Delete": "Borrar",
+  "Save a label as a template to reuse it here.": "Guarda una etiqueta como plantilla para volver a usarla aquí.",
+  "Print correction": "Corrección",
+  "Horizontal": "Horizontal",
+  "Vertical": "Vertical",
+  "No labels match.": "Ninguna etiqueta coincide.",
+  "Only available with the direct USB printer.": "Solo disponible con la conexión USB directa.",
+  "Computers and phones on your network can then find it and print to it like any other printer.": "Los ordenadores y móviles de tu red podrán encontrarla e imprimir en ella como en cualquier otra impresora.",
+  "Starting…": "Iniciando…",
+  "Could not start: {0}. See the add-on log.": "No se pudo iniciar: {0}. Mira el registro del complemento.",
+  "Shared as \"{0}\". Computers and phones find it automatically; to add it by hand use {1}": "Compartida como «{0}». Los ordenadores y móviles la encuentran solos; para añadirla a mano, usa {1}",
+  "Choose at least one label size": "Elige al menos un tamaño de etiqueta",
+  "Printer settings saved": "Ajustes de impresora guardados",
+  "Could not save settings": "No se pudieron guardar los ajustes",
+  "Set up MQTT in the add-on configuration to get a Home Assistant button for every template.": "Configura MQTT en la configuración del complemento para tener un botón de Home Assistant por cada plantilla.",
+  "Every template is also a button in Home Assistant, under the \"Label Studio\" device.": "Cada plantilla es también un botón en Home Assistant, en el dispositivo «Label Studio».",
+  "Not connected to the MQTT broker yet; check the add-on log.": "Todavía no hay conexión con el servidor MQTT; mira el registro del complemento.",
+  // Sent by the server
+  "Label sent to printer": "Etiqueta enviada a la impresora",
+  "A template needs a name": "La plantilla necesita un nombre",
+  "No network printer address set": "Falta la dirección de la impresora de red",
+  "Saved, but the network printer could not be updated; see the add-on log": "Guardado, pero no se pudo actualizar la impresora de red; mira el registro del complemento",
+  "CUPS did not start": "CUPS no ha arrancado",
+  "DYMO LabelWriter driver not found (printer-driver-dymo)": "No se encuentra el controlador de DYMO LabelWriter (printer-driver-dymo)",
+};
+// Server messages with a value in them.
+const ES_PATTERNS = [
+  [/^Printed ([^]*)$/, 'Impresa: $1'],
+  [/^Unknown template: ([^]*)$/, 'No existe la plantilla: $1'],
+  [/^Unknown icon: ([^]*)$/, 'No existe el icono: $1'],
+  [/^Cannot draw icon: ([^]*)$/, 'No se puede dibujar el icono: $1'],
+  [/^Unknown label size: ([^]*)$/, 'Tamaño de etiqueta desconocido: $1'],
+  [/^Template error: ([^]*)$/, 'Error en la plantilla de Home Assistant: $1'],
+  [/^Could not reach Home Assistant: ([^]*)$/, 'No se pudo conectar con Home Assistant: $1'],
+  [/^USB printer device does not exist: ([^]*)$/, 'No se encuentra la impresora USB: $1'],
+  [/^Could not write to (.*?): ([^]*)$/, 'No se pudo escribir en $1: $2'],
+  [/^Could not reach the network printer at (\S+): ([^]*)$/, 'No se pudo conectar con la impresora de red en $1: $2'],
+  [/^CUPS print failed: ([^]*)$/, 'Falló la impresión por CUPS: $1'],
+  [/^port (\d+) cannot be used \((.*)\)\. [^]*$/, 'el puerto $1 no se puede usar ($2). Pon otro puerto de la impresora compartida en la pestaña Configuración del complemento y reinícialo'],
+];
+// The descriptions in DYMO's driver; longest first, so "Large Address" wins from "Address".
+const ES_LABELS = [
+  ['Standard Address', 'Dirección estándar'], ['Return Address Int', 'Remite'], ['Return Address', 'Remite'], ['Large Address', 'Dirección grande'],
+  ['Address', 'Dirección'], ['Jewelry Label', 'Joyería'], ['Multi-Purpose', 'Multiusos'], ['White Name badge', 'Identificador blanco'],
+  ['Name Badge Label', 'Identificador'], ['Name Badge Card', 'Tarjeta identificativa'], ['Badge Card Label', 'Tarjeta identificativa'], ['Badge Label', 'Identificador'],
+  ['CD/DVD Label', 'CD/DVD'], ['CD Label', 'CD'], ['Shipping', 'Envío'], ['Diskette', 'Disquete'], ['Hanging File Insert', 'Carpeta colgante'],
+  ['Suspension File', 'Carpeta colgante'], ['File Folder', 'Carpeta'], ['Video Spine', 'Lomo de vídeo'], ['Video Top', 'Frontal de vídeo'],
+  ['8mm Video', 'Vídeo de 8 mm'], ['Audio Cassette', 'Casete'], ['Zip Disk', 'Disco Zip'], ['Price Tag Label', 'Precio'],
+  ['Appointment Card', 'Tarjeta de cita'], ['PC Postage', 'Franqueo'], ['3-Part', 'de 3 partes'], ['2-Part', 'de 2 partes'],
+  ['Small Lever Arch', 'Archivador estrecho'], ['Large Lever Arch', 'Archivador ancho'], [' up)', ' por fila)'], [/\b(\S+) in\b/g, '$1″'],
+];
+
+function t(text, ...values) {
+  let result = SPANISH && ES[text] || text;
+  if (SPANISH && !ES[text]) {
+    const found = ES_PATTERNS.find(([pattern]) => pattern.test(text));
+    if (found) result = text.replace(...found);
+  }
+  return values.reduce((line, value, i) => line.replace(`{${i}}`, () => value), result);
+}
+function labelName(name) {
+  return SPANISH ? ES_LABELS.reduce((line, [from, to]) => line.replace(from, to), name) : name;
+}
+function translatePage(root) {
+  if (!SPANISH) return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let node; (node = walker.nextNode());) {
+    const text = node.data.trim();
+    if (ES[text] && !node.parentElement.closest('script, style, code')) node.data = node.data.replace(text, () => ES[text]);
+  }
+  for (const name of ['placeholder', 'title', 'aria-label', 'alt']) {
+    for (const el of root.querySelectorAll(`[${name}]`)) el.setAttribute(name, t(el.getAttribute(name)));
+  }
+}
+</script>

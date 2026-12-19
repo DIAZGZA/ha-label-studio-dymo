@@ -143,7 +143,7 @@ PARAGRAPH_SPACING = 0.3
 HYPHENATE_BELOW = 0.2
 MIN_ICON_SIZE = 20
 IMAGE_POSITIONS = ("left", "right", "top", "bottom")
-HYPHENATION_LANGUAGES = {"nl_NL": "Nederlands", "en_US": "English", "de_DE": "Deutsch", "fr": "Français"}
+HYPHENATION_LANGUAGES = {"nl_NL": "Nederlands", "es": "Español", "en_US": "English", "de_DE": "Deutsch", "fr": "Français"}
 DEFAULT_LANGUAGE = "nl_NL"
 
 

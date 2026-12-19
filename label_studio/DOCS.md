@@ -119,7 +119,7 @@ Con `template` imprime esa plantilla; cualquier otro campo sobreescribe sus ajus
 | `weight` | `bold` o `regular`. |
 | `align` | `left`, `center` o `right`. |
 | `text_size` | Tamaño en puntos; `0` o ausente para automático. |
-| `language` | División de palabras: `nl_NL`, `en_US`, `de_DE` o `fr`. |
+| `language` | División de palabras: `es`, `nl_NL`, `en_US`, `de_DE` o `fr`. |
 | `date` | `today` (al imprimir), una fecha como `2026-09-29` o texto libre. |
 | `date_format` | `%d-%m-%Y`, `%d/%m/%Y`, `%Y-%m-%d`, `%d %b %Y` o `%a %d %b`. |
 | `icon_margin`, `text_margin`, `gap` | Espaciado en mm. |

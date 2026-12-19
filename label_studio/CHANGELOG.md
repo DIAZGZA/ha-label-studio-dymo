@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 1.4.0
+
+- **Nuevo: la pantalla está en español.** Sigue el idioma de tu usuario de Home Assistant; en cualquier otro idioma se ve en inglés.
+- También los nombres de las etiquetas y los mensajes de error. El buscador de etiquetas entiende los dos idiomas.
+- **División de palabras en español**, elegida por defecto si usas Home Assistant en español. Las plantillas guardadas conservan la suya.
+- Icono y logo nuevos.
+
 ## 1.3.0
 
 - **Corregido:** la pantalla del complemento usaba siempre el puerto 8099 y chocaba con otros complementos. Ahora Home Assistant le asigna uno libre. No hay que configurar nada.
