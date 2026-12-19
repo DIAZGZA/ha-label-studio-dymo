@@ -1,0 +1,33 @@
+configuration:
+  backend:
+    name: Conexión de la impresora
+    description: "direct: al dispositivo USB de abajo. network: por la red, a un servidor de impresión DYMO. cups: con la impresora CUPS de abajo."
+  device:
+    name: Dispositivo USB
+    description: Normalmente /dev/usb/lp0. Solo con la conexión directa.
+  printer_host:
+    name: Dirección de la impresora de red
+    description: IP de la DYMO en la red, por ejemplo 192.168.1.50. Solo con la conexión por red.
+  printer_port:
+    name: Puerto de la impresora de red
+    description: Puerto del servidor de impresión, 9100 en un DYMO LabelWriter Print Server.
+  cups_printer:
+    name: Nombre de la impresora CUPS
+    description: Solo con la conexión cups o si se recurre a CUPS.
+  fallback_cups:
+    name: Recurrir a CUPS
+    description: Prueba con CUPS si falla la impresión por USB.
+  share_port:
+    name: Puerto de la impresora compartida
+    description: Puerto en el que imprimen los demás equipos cuando compartes la impresora USB. Cámbialo si el 631 ya está ocupado y reinicia. La pantalla no necesita puerto, porque Home Assistant le busca uno libre.
+  mqtt_host:
+    name: Servidor MQTT
+    description: Nombre o IP de tu servidor MQTT, por ejemplo 192.168.1.10. Vacío para usar Mosquitto. Hace falta para los botones de Home Assistant.
+  mqtt_port:
+    name: Puerto MQTT
+    description: Normalmente 1883.
+  mqtt_username:
+    name: Usuario MQTT
+    description: Vacío si el servidor admite conexiones sin usuario.
+  mqtt_password:
+    name: Contraseña MQTT

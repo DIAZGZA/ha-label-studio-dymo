@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 from pathlib import Path
+import time
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 
+log = logging.getLogger("ha")
 SUPERVISOR_URL = "http://supervisor"
 # s6-overlay keeps the container environment here when a process does not inherit it.
 S6_ENVIRONMENT = Path("/run/s6/container_environment")
@@ -43,6 +46,21 @@ def _request(path: str, body: dict | None = None) -> bytes:
         raise ValueError(detail[:300] or f"Home Assistant returned HTTP {exc.code}") from exc
     except URLError as exc:
         raise ValueError(f"Could not reach Home Assistant: {exc.reason}") from exc
+
+
+def ingress_port(attempts: int = 10) -> int:
+    """The free port the Supervisor picked for the web app (``ingress_port: 0``)."""
+    for attempt in range(1, attempts + 1):
+        try:
+            port = int(json.loads(_request("/addons/self/info"))["data"]["ingress_port"])
+            if port > 0:
+                return port
+            problem = "no port assigned yet"
+        except (ValueError, KeyError, TypeError) as exc:
+            problem = str(exc)
+        log.warning("Waiting for the web port from Home Assistant (%d/%d): %s", attempt, attempts, problem)
+        time.sleep(3)
+    raise RuntimeError("Home Assistant did not say which port the web app has to use")
 
 
 def has_template(value) -> bool:

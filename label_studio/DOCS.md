@@ -161,7 +161,9 @@ Si tu DYMO está por **USB**, Label Studio puede compartirla en la red para que 
 
 Se anuncia por **Bonjour/AirPrint** como **DYMO LabelWriter**, así que macOS, iOS, Windows y Linux la encuentran al añadir una impresora. Para añadirla a mano, usa la dirección que aparece en los ajustes, del tipo `ipp://192.168.1.10:631/printers/DYMO`. Los equipos pueden elegir entre tus tamaños favoritos.
 
-Para anunciarse, el complemento usa la red del anfitrión. Su interfaz web solo responde a lo que llega por Home Assistant, así que no se puede abrir desde otros equipos en el puerto 8099.
+Para anunciarse, el complemento usa la red del anfitrión. Su interfaz web solo responde a lo que llega por Home Assistant, así que no se puede abrir desde otros equipos. Home Assistant le asigna un puerto libre.
+
+Si el puerto **631** ya está ocupado, por ejemplo por otro servidor CUPS, cambia **Puerto de la impresora compartida** en la pestaña **Configuración** y reinicia el complemento. Los equipos que añadieron la impresora a mano necesitan la dirección nueva.
 
 ## Configuración
 
@@ -175,6 +177,7 @@ Casi todo se ajusta en la pantalla, en **Ajustes de impresora**. La pestaña **C
 | **Puerto de la impresora de red** (`printer_port`) | Puerto raw, **9100** para un DYMO LabelWriter Print Server. |
 | **Nombre de impresora CUPS** (`cups_printer`) | Con la conexión `cups` o el repuesto por CUPS. |
 | **Recurrir a CUPS** (`fallback_cups`) | Prueba CUPS si falla la impresión por USB directa. |
+| **Puerto de la impresora compartida** (`share_port`) | Puerto en el que imprimen los demás equipos al compartir la DYMO USB. Por defecto, **631**. Reinicia después de cambiarlo. |
 | **Broker MQTT, puerto, usuario, contraseña** | Tu broker MQTT, para los botones. Deja el broker vacío para usar el complemento Mosquitto. |
 
 ## Problemas
@@ -183,6 +186,7 @@ Casi todo se ajusta en la pantalla, en **Ajustes de impresora**. La pestaña **C
 - **«Could not reach the network printer…»:** revisa la IP y el puerto (9100), que el print server esté encendido y en la misma red, y que no lo tape un cortafuegos o una VLAN. Una IP fija evita que cambie.
 - **Las etiquetas salen altas, bajas o descentradas:** pon una corrección de impresión para ese tamaño (ver arriba).
 - **No hay botones en Home Assistant:** mira la tarjeta **Plantillas**. Si dice que no hay conexión con MQTT, revisa las opciones MQTT y el registro del complemento.
+- **«port 631 cannot be used»:** otro programa usa ese puerto. Cambia **Puerto de la impresora compartida** en **Configuración** y reinicia.
 - **Los equipos no encuentran la impresora compartida:** mira el estado en **Ajustes de impresora → Impresora de red**. Bonjour solo funciona dentro de una red (VLAN); si no, añádela por su dirección.
 
 ## Soporte

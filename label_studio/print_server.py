@@ -8,6 +8,7 @@ backend; stopping ends them, which also withdraws the network announcement.
 from __future__ import annotations
 
 import logging
+import os
 from pathlib import Path
 import re
 import socket
@@ -25,6 +26,9 @@ ORIGINAL_PPD = Path("/run/dymo-original.ppd")
 FILTERED_PPD = Path("/run/dymo-favorites.ppd")
 PAGE_SIZE_ENTRIES = ("PageSize", "PageRegion", "ImageableArea", "PaperDimension")
 QUEUE = "DYMO"
+DEFAULT_PORT = 631
+# Never talk to another CUPS on the same host, which may be the one holding port 631.
+CUPS_SOCKET = "/run/cups/cups.sock"
 QUEUE_DESCRIPTION = "DYMO LabelWriter"
 AVAHI_HOST_NAME = "dymo-labels"
 DEFAULT_MODEL = "LabelWriter 450"
@@ -32,7 +36,7 @@ DEFAULT_MODEL = "LabelWriter 450"
 CUPSD_CONF = """\
 LogLevel warn
 MaxLogSize 1m
-Listen 0.0.0.0:631
+Listen 0.0.0.0:{port}
 Listen /run/cups/cups.sock
 # Accept any Host header, e.g. the add-on's .local name or the Home Assistant host name.
 ServerAlias *
@@ -97,7 +101,22 @@ publish-workstation=no
 
 
 def _run(*args: str, check: bool = True) -> subprocess.CompletedProcess:
-    return subprocess.run(args, check=check, capture_output=True, text=True)
+    env = {**os.environ, "CUPS_SERVER": CUPS_SOCKET}
+    return subprocess.run(args, check=check, capture_output=True, text=True, env=env)
+
+
+def check_port(port: int) -> None:
+    """Say clearly that the port is taken, instead of "CUPS did not start"."""
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+        if os.name != "nt":  # there it would allow taking a port that is in use
+            probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        try:
+            probe.bind(("0.0.0.0", port))
+        except OSError as exc:
+            raise RuntimeError(
+                f"port {port} cannot be used ({exc.strerror}). Set another shared printer port in the add-on's "
+                "Configuration tab and restart it"
+            ) from exc
 
 
 def _lan_interface() -> str | None:
@@ -196,7 +215,7 @@ def _wait_for(path: str, timeout: float = 10) -> None:
         time.sleep(0.2)
 
 
-def create_queue(device: str, favorites: list[str], default: str) -> dict:
+def create_queue(device: str, favorites: list[str], default: str, port: int = DEFAULT_PORT) -> dict:
     model = _usb_model(device)
     driver = _choose_driver(model)
     log.info("Sharing %s as %r with driver %s", model or "LabelWriter (model unknown)", QUEUE_DESCRIPTION, driver)
@@ -220,7 +239,7 @@ def create_queue(device: str, favorites: list[str], default: str) -> dict:
         "model": model,
         "driver": driver,
         "page_sizes": page_sizes,
-        "uri": f"ipp://{address or AVAHI_HOST_NAME + '.local'}:631/printers/{QUEUE}",
+        "uri": f"ipp://{address or AVAHI_HOST_NAME + '.local'}:{port}/printers/{QUEUE}",
     }
 
 
@@ -239,12 +258,13 @@ class PrintServer:
     def _spawn(self, *args: str) -> None:
         self._processes.append(subprocess.Popen(args))
 
-    def start(self, device: str, favorites: list[str], default: str) -> None:
+    def start(self, device: str, favorites: list[str], default: str, port: int = DEFAULT_PORT) -> None:
         with self._lock:
             if self._processes:
                 return
             self.status = {"enabled": True, "starting": True}
             try:
+                check_port(port)
                 for stale in ("/run/dbus/pid", "/run/dbus/system_bus_socket", "/run/avahi-daemon/pid"):
                     Path(stale).unlink(missing_ok=True)
                 Path("/run/dbus").mkdir(parents=True, exist_ok=True)
@@ -260,11 +280,11 @@ class PrintServer:
                 ))
                 self._spawn("avahi-daemon", "--no-chroot")
 
-                Path("/etc/cups/cupsd.conf").write_text(CUPSD_CONF)
+                Path("/etc/cups/cupsd.conf").write_text(CUPSD_CONF.replace("{port}", str(port)))
                 Path("/run/cups").mkdir(parents=True, exist_ok=True)
                 self._spawn("cupsd", "-f")
                 _wait_for_cups()
-                self.status = create_queue(device, favorites, default)
+                self.status = create_queue(device, favorites, default, port)
             except (OSError, RuntimeError, subprocess.CalledProcessError) as exc:
                 detail = (getattr(exc, "stderr", "") or "").strip()
                 log.error("Network printer could not start: %s %s", exc, detail)

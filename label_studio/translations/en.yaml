@@ -17,6 +17,9 @@ configuration:
   fallback_cups:
     name: Fall back to CUPS
     description: Try CUPS when printing over direct USB fails.
+  share_port:
+    name: Shared printer port
+    description: Port other computers print to when you share the USB printer. Change it if 631 is already in use, then restart the app. The web page needs no port; Home Assistant picks a free one.
   mqtt_host:
     name: MQTT broker
     description: Host name or IP address of your MQTT broker, e.g. 192.168.1.10. Leave empty to use the Mosquitto broker app automatically. Needed for the print buttons in Home Assistant.

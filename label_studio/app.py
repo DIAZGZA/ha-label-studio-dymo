@@ -67,6 +67,17 @@ def _settings() -> dict:
     return settings
 
 
+def _share_port() -> int:
+    """The port other computers print to; only set in the add-on's Configuration tab."""
+    return int(_load(DATA_DIR / "options.json", {}).get("share_port") or print_server.DEFAULT_PORT)
+
+
+def _web_port() -> int:
+    if ha.supervisor_token():
+        return ha.ingress_port()
+    return int(os.environ.get("PORT", "8099"))
+
+
 def _update_network_printer(settings: dict) -> None:
     """Start or stop sharing the printer to match the settings.
 
@@ -78,7 +89,7 @@ def _update_network_printer(settings: dict) -> None:
         # Starting takes a few seconds; the web UI shows progress through the status.
         threading.Thread(
             target=network_printer.start,
-            args=(settings.get("device") or "/dev/usb/lp0", settings["favorite_labels"], settings["default_label"]),
+            args=(settings.get("device") or "/dev/usb/lp0", settings["favorite_labels"], settings["default_label"], _share_port()),
             daemon=True,
         ).start()
     elif not wanted and (network_printer.running or network_printer.status.get("enabled")):
@@ -302,4 +313,4 @@ if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     bridge = _start_mqtt()
     _update_network_printer(_settings())
-    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", "8099")))
+    app.run(host="0.0.0.0", port=_web_port())

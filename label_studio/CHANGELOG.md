@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 1.3.0
+
+- **Corregido:** la pantalla del complemento usaba siempre el puerto 8099 y chocaba con otros complementos. Ahora Home Assistant le asigna uno libre. No hay que configurar nada.
+- **Nuevo:** opción **Puerto de la impresora compartida** (`share_port`) en la pestaña **Configuración**, para cambiar el 631 si ya está ocupado.
+- Si ese puerto está ocupado, los ajustes lo dicen claramente.
+- La pestaña **Configuración** está ahora en español.
+
 ## 1.2.0
 
 - **Nuevo:** conexión con la impresora **por red**. Si tu DYMO está detrás de un **DYMO LabelWriter Print Server** (u otro servidor de impresión), ponlo en **Ajustes de impresora → Conexión → Red (print server)** con su **IP** y el **puerto 9100**. Ya no hace falta tenerla enchufada por USB a Home Assistant.
