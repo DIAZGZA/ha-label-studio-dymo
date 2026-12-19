@@ -1,8 +1,5 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.svg">
-    <img src="images/logo.svg" alt="Label Studio" width="320">
-  </picture>
+  <img src="images/logo.png" alt="Label Studio for Home Assistant" width="560">
 </p>
 
 <p align="center">
